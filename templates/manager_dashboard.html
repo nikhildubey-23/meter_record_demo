@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manager Dashboard - Meter Record App{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Manager Dashboard</h2>
+
+<!-- Pending Bookings -->
+<div class="card mb-4">
+    <div class="card-header">
+        Pending Meter Bookings for Approval
+    </div>
+    <div class="card-body">
+        {% if pending_bookings %}
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Meter Number</th>
+                        <th scope="col">Booked By (Worker)</th>
+                        <th scope="col">Booked On</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in pending_bookings %}
+                        <tr>
+                            <td>{{ booking.meter_number }}</td>
+                            <td>{{ booking.worker.username }}</td>
+                            <td>{{ booking.booked_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <form action="{{ url_for('approve_booking', booking_id=booking.id) }}" method="POST" style="display:inline;">
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-center">There are no pending meter bookings for approval.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Approved Bookings -->
+<div class="card">
+    <div class="card-header">
+        My Approved Bookings
+    </div>
+    <div class="card-body">
+        {% if approved_bookings %}
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Meter Number</th>
+                        <th scope="col">Booked By (Worker)</th>
+                        <th scope="col">Booked On</th>
+                        <th scope="col">Approved On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in approved_bookings %}
+                        <tr>
+                            <td>{{ booking.meter_number }}</td>
+                            <td>{{ booking.worker.username }}</td>
+                            <td>{{ booking.booked_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ booking.approved_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-center">You have not approved any bookings yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

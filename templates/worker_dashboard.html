@@ -1,0 +1,69 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Worker Dashboard - Meter Record App{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Worker Dashboard</h2>
+
+<div class="card mb-4">
+    <div class="card-header">
+        Book a New Meter
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('worker_dashboard') }}">
+            <div class="row">
+                <div class="col-md-8">
+                    <input type="text" class="form-control" name="meter_number" placeholder="Enter Meter Number" required>
+                </div>
+                <div class="col-md-4 d-grid">
+                    <button type="submit" class="btn btn-primary">Book Meter</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        My Booked Meters
+    </div>
+    <div class="card-body">
+        {% if bookings %}
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th scope="col">Meter Number</th>
+                        <th scope="col">Booked On</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Approved By</th>
+                        <th scope="col">Approved On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td>{{ booking.meter_number }}</td>
+                            <td>{{ booking.booked_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if booking.status == 'approved' %}
+                                        bg-success
+                                    {% else %}
+                                        bg-warning
+                                    {% endif %}">
+                                    {{ booking.status|capitalize }}
+                                </span>
+                            </td>
+                            <td>{{ booking.manager.username if booking.manager else 'N/A' }}</td>
+                            <td>{{ booking.approved_at.strftime('%Y-%m-%d %H:%M') if booking.approved_at else 'N/A' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="text-center">You have not booked any meters yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
